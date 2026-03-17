@@ -1,0 +1,250 @@
+cells:
+  - kind: 2
+    value: "SELECT\r
+
+      \tDISTINCT\r
+
+      \tBN.MA_BN\r
+
+      \t,BN.HO_TEN\r
+
+      \t,BN.CMND\r
+
+      \t,BN.NGAY_SINH\r
+
+      \t,BN.NAM_SINH\r
+
+      \t,BN.GIOI_TINH\r
+
+      \t,(BN.DIA_CHI || ' ' || BN.TEN_PHUONG_XA || ' ' || BN.TEN_QUAN_HUYEN || '
+      ' || BN.TEN_TINH_THANH) DIA_CHI\r
+
+      \t,BN.MA_TINH_THANH\r
+
+      \t,BN.TEN_TINH_THANH\r
+
+      \t,BN.MA_QUAN_HUYEN\r
+
+      \t,BN.TEN_QUAN_HUYEN\r
+
+      \t,BN.MA_PHUONG_XA\r
+
+      \t,BN.TEN_PHUONG_XA\r
+
+      \t,BN.DIEN_THOAI\r
+
+      \t\r
+
+      \t,BA.SO_HSBA MA_BA_ARV\r
+
+      \t,BA.MA_BA_ARV MA_BA_ARV_REAL\r
+
+      \t,BA.NGAY_KHANG_DINH_HIV\r
+
+      \t,BA.TEN_NOI_KHANG_DINH_HIV\r
+
+      \t,BA.NGAY_KHOI_LIEU_ARV\r
+
+      \t,DT.NGAY_DANG_KY\r
+
+      \t,CASE\r
+
+      \t\tWHEN DT.LY_DO_DANG_KY = 0 THEN 'BN HIV mới đăng ký lần đầu'\r
+
+      \t\tWHEN DT.LY_DO_DANG_KY = 1 THEN 'BN ARV nơi khác chuyển tới'\r
+
+      \t\tWHEN DT.LY_DO_DANG_KY = 2 THEN 'BN ARV bỏ trị tái điều trị'\r
+
+      \t\tWHEN DT.LY_DO_DANG_KY = 3 THEN 'Trẻ dưới 18 tháng tuổi sinh ra từ mẹ
+      nhiễm HIV'\r
+
+      \t\tWHEN DT.LY_DO_DANG_KY = 4 THEN 'Điều trị phơi nhiễm'\r
+
+      \t\tWHEN DT.LY_DO_DANG_KY = 5 THEN 'BN chưa ARV đăng ký lại'\r
+
+      \t\tWHEN DT.LY_DO_DANG_KY = 6 THEN 'BN chưa ARV nơi khác chuyển tới'\r
+
+      \t\tWHEN DT.LY_DO_DANG_KY IS NULL THEN NULL\r
+
+      \t\tELSE 'Không xác định'\r
+
+      \tEND LY_DO_DANG_KY\r
+
+      \t,DT.NGAY_KET_THUC\r
+
+      \t,CASE\r
+
+      \t\tWHEN DT.LY_DO_KET_THUC = 1 THEN 'Chuyển đi'\r
+
+      \t\tWHEN DT.LY_DO_KET_THUC = 2 THEN 'Bỏ trị'\r
+
+      \t\tWHEN DT.LY_DO_KET_THUC = 3 THEN 'Mất dấu'\r
+
+      \t\tWHEN DT.LY_DO_KET_THUC = 4 THEN 'Tử vong'\r
+
+      \t\tWHEN DT.LY_DO_KET_THUC = 5 THEN 'Kết thúc điều trị'\r
+
+      \t\tWHEN DT.LY_DO_KET_THUC = 0 OR DT.LY_DO_KET_THUC IS NULL THEN NULL\r
+
+      \t\tELSE 'Không xác định'\r
+
+      \tEND LY_DO_KET_THUC\r
+
+      \t\r
+
+      \t,LAST_LK.MA_THE\r
+
+      \t,LAST_LK.GT_THE_TU\r
+
+      \t,LAST_LK.GT_THE_DEN\r
+
+      \t,LAST_LK.NGAY_HEN_TAI_KHAM\r
+
+      \t,LAST_LK.NGAY_VAO NGAY_KHAM_CUOI\r
+
+      \t,LAST_LK.SO_NGAY_TRE\r
+
+      \t,CASE\r
+
+      \t\tWHEN LAST_LK.SO_NGAY_TRE > 90 THEN 1\r
+
+      \t\tELSE 0\r
+
+      \tEND CHO_KD_BO_TRI\r
+
+      \t\r
+
+      \t/*,CASE SUBSTR(BHYT.MA_THE,3,1)\r
+
+      \t\tWHEN '1' THEN '100%'\r
+
+      \t\tWHEN '2' THEN '100%'\r
+
+      \t\tWHEN '3' THEN '95%'\r
+
+      \t\tWHEN '4' THEN '80%'\r
+
+      \t\tWHEN '5' THEN '100%'\r
+
+      \t\tELSE 'Khác'\r
+
+      \tEND TY_LE*/\r
+
+      \t\r
+
+      \t,BA.MA_CSKCB\r
+
+      \t,CSYT.TEN_BV\r
+
+      FROM\r
+
+      \tDATA_TRANSFER.BENH_NHAN BN\r
+
+      \tINNER JOIN DATA_TRANSFER.BENH_AN BA ON BA.MA_BN = BN.MA_BN\r
+
+      \tINNER JOIN CIAS.CLIENT_LOGIN CLIENT ON CLIENT.USERNAME = BA.MA_CSKCB AND
+      (CLIENT.FOR_TEST IS NULL OR CLIENT.FOR_TEST <> 1)\r
+
+      \tLEFT JOIN CIAS.CSYT CSYT ON CSYT.MA_BV = BA.MA_CSKCB\r
+
+      \tLEFT JOIN (\r
+
+      \t\tSELECT MA_BN, MA_LK, NGAY_VAO, NGAY_HEN_TAI_KHAM, MA_THE, GT_THE_TU,
+      GT_THE_DEN\r
+
+      \t\t,ROUND(TO_DATE(:DEN_NGAY || '23:59','dd/mm/yyyy hh24:mi') -
+      NGAY_HEN_TAI_KHAM) SO_NGAY_TRE\r
+
+      \t\tFROM (\r
+
+      \t\t\tSELECT LK.MA_BN, LK.MA_LK, NGAY_HEN_TAI_KHAM, LK.NGAY_VAO,
+      LK.MA_THE, LK.GT_THE_TU, LK.GT_THE_DEN, \r
+
+      \t\t\t\tMAX(LK.NGAY_VAO) OVER (PARTITION BY LK.MA_BN) MAX_NGAY_VAO\r
+
+      \t\t\tFROM DATA_TRANSFER.V_KHAM_HIV LK\r
+
+      \t\t\tWHERE \r
+
+      \t\t\t\tLK.NGAY_VAO <= TO_DATE(:DEN_NGAY || '23:59','dd/mm/yyyy
+      hh24:mi')\r
+
+      \t\t)\r
+
+      \t\tWHERE NGAY_VAO = MAX_NGAY_VAO\r
+
+      \t) LAST_LK ON LAST_LK.MA_BN = BA.MA_BN\r
+
+      \tLEFT JOIN DATA_TRANSFER.DOT_DIEU_TRI DT ON DT.MA_BN = BA.MA_BN\r
+
+      \tLEFT JOIN DATA_TRANSFER.LAN_KHAM LK ON LK.MA_BN = BA.MA_BN\r
+
+      \tLEFT JOIN DATA_TRANSFER.KHAM_HIV KHIV ON KHIV.MA_LK = LK.MA_LK\r
+
+      \tLEFT JOIN (\r
+
+      \t\tSELECT DISTINCT MA_BA_ARV, MA_THE, GT_THE_TU, GT_THE_DEN\r
+
+      \t\tFROM (\r
+
+      \t\t\tSELECT ID, MA_BA_ARV, MA_THE, GT_THE_TU, GT_THE_DEN, NGAY_CN,
+      MAX(GT_THE_DEN) OVER (PARTITION BY MA_BA_ARV) MAX_GT_THE_DEN\r
+
+      \t\t\tFROM DATA_TRANSFER.THE_BHYT\r
+
+      \t\t\tWHERE \r
+
+      \t\t\t\tTO_DATE(:DEN_NGAY, 'DD/MM/YYYY') BETWEEN GT_THE_TU AND
+      GT_THE_DEN\r
+
+      \t\t\t\tOR (GT_THE_TU IS NULL AND TO_DATE(:DEN_NGAY, 'DD/MM/YYYY') <=
+      GT_THE_DEN)\r
+
+      \t\t) WHERE GT_THE_DEN = MAX_GT_THE_DEN\r
+
+      \t) BHYT ON BHYT.MA_BA_ARV = BA.MA_BA_ARV\r
+
+      \tLEFT JOIN DATA_TRANSFER.XU_TRI XT ON XT.MA_BA_ARV = BA.MA_BA_ARV\r
+
+      --@_SELECT_TEMP_BHYT.sql\r
+
+      WHERE\r
+
+      \tBA.NGAY_KHANG_DINH_HIV IS NOT NULL\r
+
+      \tAND BA.ngay_khoi_lieu_arv <= TO_DATE(:DEN_NGAY || ' 23:59', 'DD/MM/YYYY
+      HH24:MI')\r
+
+      \tAND DT.ngay_dang_ky <= TO_DATE(:DEN_NGAY || ' 23:59', 'DD/MM/YYYY
+      HH24:MI')\r
+
+      \tAND (\r
+
+      \t\tDT.ngay_ket_thuc IS NULL\r
+
+      \t\tOR DT.ngay_ket_thuc > TO_DATE(:DEN_NGAY || ' 23:59', 'DD/MM/YYYY
+      HH24:MI') /* KẾT THÚC ĐIỀU TRỊ SAU KỲ BÁO CÁO */\r
+
+      \t)\r
+
+      \tAND \r
+
+      \t(\r
+
+      \t\tTO_DATE(:DEN_NGAY, 'DD/MM/YYYY') BETWEEN BHYT.GT_THE_TU AND
+      BHYT.GT_THE_DEN\r
+
+      \t\tOR (BHYT.GT_THE_TU IS NULL AND TO_DATE(:DEN_NGAY, 'DD/MM/YYYY') <=
+      BHYT.GT_THE_DEN)\r
+
+      \t)\r
+
+      \t--@AND_CONDITIONS"
+    languageId: oracle-sql
+  - kind: 2
+    value: "SELECT *\r
+
+      from DATA_TRANSFER.BENH_NHAN BN\r
+
+      WHERE ROWNUM <= 10"
+    languageId: oracle-sql
